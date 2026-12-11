@@ -1,0 +1,45 @@
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE6E22C8
+set_global_assignment -name TOP_LEVEL_ENTITY dob2bin_top
+set_global_assignment -name VERILOG_FILE rtl/reset_sync.v
+set_global_assignment -name VERILOG_FILE rtl/baud_gen.v
+set_global_assignment -name VERILOG_FILE rtl/uart_rx.v
+set_global_assignment -name VERILOG_FILE rtl/uart_tx.v
+set_global_assignment -name VERILOG_FILE rtl/date_parser.v
+set_global_assignment -name VERILOG_FILE rtl/date_validator.v
+set_global_assignment -name VERILOG_FILE rtl/bcd2bin.v
+set_global_assignment -name VERILOG_FILE rtl/ctrl_fsm.v
+set_global_assignment -name VERILOG_FILE rtl/resp_gen.v
+set_global_assignment -name VERILOG_FILE rtl/led_status.v
+set_global_assignment -name VERILOG_FILE rtl/debounce.v
+set_global_assignment -name VERILOG_FILE rtl/dob2bin_top.v
+set_global_assignment -name SDC_FILE dob2bin.sdc
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS "AS INPUT TRI-STATED WITH WEAK PULL-UP"
+set_global_assignment -name STRATIX_DEVICE_IO_STANDARD "3.3-V LVTTL"
+# Chan theo docs/dob2bin_pinmap.xlsx (header P2). Da kiem chung: clk, led. Chua do: P2.
+set_location_assignment PIN_23 -to clk_50m
+set_location_assignment PIN_88 -to rst_btn_n
+set_location_assignment PIN_24 -to s1_n
+set_location_assignment PIN_86 -to uart_rx
+set_location_assignment PIN_85 -to uart_tx
+set_location_assignment PIN_98 -to led_n[0]
+set_location_assignment PIN_87 -to led_n[1]
+set_location_assignment PIN_80 -to gpio_bin[15]
+set_location_assignment PIN_77 -to gpio_bin[14]
+set_location_assignment PIN_76 -to gpio_bin[13]
+set_location_assignment PIN_75 -to gpio_bin[12]
+set_location_assignment PIN_74 -to gpio_bin[11]
+set_location_assignment PIN_73 -to gpio_bin[10]
+set_location_assignment PIN_72 -to gpio_bin[9]
+set_location_assignment PIN_71 -to gpio_bin[8]
+set_location_assignment PIN_70 -to gpio_bin[7]
+set_location_assignment PIN_69 -to gpio_bin[6]
+set_location_assignment PIN_68 -to gpio_bin[5]
+set_location_assignment PIN_67 -to gpio_bin[4]
+set_location_assignment PIN_66 -to gpio_bin[3]
+set_location_assignment PIN_65 -to gpio_bin[2]
+set_location_assignment PIN_64 -to gpio_bin[1]
+set_location_assignment PIN_60 -to gpio_bin[0]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to uart_rx
+
+set_global_assignment -name LAST_QUARTUS_VERSION "23.1std.0 Lite Edition"

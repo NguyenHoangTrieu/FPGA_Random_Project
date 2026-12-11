@@ -1,0 +1,15 @@
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE6E22C8
+set_global_assignment -name TOP_LEVEL_ENTITY blink
+set_global_assignment -name VERILOG_FILE blink.v
+set_global_assignment -name SDC_FILE blink.sdc
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS "AS INPUT TRI-STATED WITH WEAK PULL-UP"
+set_global_assignment -name STRATIX_DEVICE_IO_STANDARD "3.3-V LVTTL"
+# Chan theo github.com/trozodejamon/ep4ce6CoreBoard (cong dong, chua doi chieu so do goc)
+set_location_assignment PIN_23 -to clk
+# LED1 active low
+set_location_assignment PIN_98 -to led[0]
+# LED2 active low
+set_location_assignment PIN_87 -to led[1]
+
+set_global_assignment -name LAST_QUARTUS_VERSION "23.1std.0 Lite Edition"

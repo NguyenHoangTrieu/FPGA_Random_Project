@@ -1,0 +1,45 @@
+# ---- Quartus: thu muc va file sinh ra khi compile ----
+db/
+incremental_db/
+output_files/
+greybox_tmp/
+simulation/
+*.rpt
+*.summary
+*.smsg
+*.done
+*.jdi
+*.pin
+*.sld
+*.qws
+*.qarlog
+*.qar
+*.bak
+compile.log
+c5_pin_model_dump.txt
+PLLJ_PLLSPE_INFO.txt
+
+# Bitstream: build lai duoc tu RTL (fpga build <project>)
+*.sof
+*.pof
+*.rbf
+*.jic
+
+# ---- Mo phong (iverilog / GTKWave / Questa) ----
+*.vvp
+*.vcd
+*.fst
+*.ghw
+*.wlf
+transcript
+work/
+
+# ---- He dieu hanh / editor ----
+.DS_Store
+Thumbs.db
+*~
+*.swp
+.vscode/
+.idea/
+__pycache__/
+*.pyc
