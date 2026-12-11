@@ -8,7 +8,14 @@ module tb_dob2bin_top;
 
   always #10 clk = ~clk;   // 50 MHz
 
+`ifdef GATE
+  // Netlist sau fit (simulation/questa/dob2bin.vo): tham so co dinh DB 10 ms, LED 200 ms
+  localparam S1_HOLD = 15_000_000;
+  dob2bin_top dut (
+`else
+  localparam S1_HOLD = 20_000;
   dob2bin_top #(.DB_CYC(100), .LED_CYC(150_000)) dut (
+`endif
     .clk_50m(clk), .rst_btn_n(rst_btn_n), .s1_n(s1_n),
     .uart_rx(rx), .uart_tx(tx), .gpio_bin(gpio_bin), .led_n(led_n));
 
@@ -80,8 +87,10 @@ module tb_dob2bin_top;
   localparam [8*8-1:0] ERR  = "Err!\015\012";
 
   initial begin
+`ifndef GATE
     $dumpfile("tb_dob2bin_top.vcd");
     $dumpvars(0, tb_dob2bin_top);
+`endif
     #200 rst_btn_n = 1;
     #1000;
 
@@ -113,7 +122,7 @@ module tb_dob2bin_top;
     bit_ns = 1.0e9 / 115200.0;
 
     // S1 clear
-    s1_n = 0; #20_000; s1_n = 1; #20_000;
+    s1_n = 0; #(S1_HOLD); s1_n = 1; #20_000;
     ncase = ncase + 1;
     if (gpio_bin !== 16'h0) begin errors = errors + 1; $display("FAIL S1 khong clear, GPIO=%h", gpio_bin); end
     else $display("PASS #%0d S1 clear GPIO=0", ncase);
