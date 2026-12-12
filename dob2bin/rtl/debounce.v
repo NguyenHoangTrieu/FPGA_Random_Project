@@ -7,23 +7,26 @@ module debounce #(
   input  wire btn_n,
   output reg  press
 );
-  reg [1:0]  sync;
-  reg [19:0] cnt;
-  reg        stable;
+  localparam CW = $clog2(DB_CYC);
+  localparam [CW-1:0] LAST = DB_CYC - 1;
+
+  reg [1:0]    sync;
+  reg [CW-1:0] cnt;
+  reg          stable;
 
   always @(posedge clk or negedge rst_n)
     if (!rst_n) begin
-      sync <= 2'b11; cnt <= 20'd0; stable <= 1'b1; press <= 1'b0;
+      sync <= 2'b11; cnt <= {CW{1'b0}}; stable <= 1'b1; press <= 1'b0;
     end else begin
       sync  <= {sync[0], btn_n};
       press <= 1'b0;
       if (sync[1] == stable)
-        cnt <= 20'd0;
-      else if (cnt == DB_CYC - 1) begin
-        cnt    <= 20'd0;
+        cnt <= {CW{1'b0}};
+      else if (cnt == LAST) begin
+        cnt    <= {CW{1'b0}};
         stable <= sync[1];
         press  <= !sync[1];
       end else
-        cnt <= cnt + 20'd1;
+        cnt <= cnt + 1'b1;
     end
 endmodule

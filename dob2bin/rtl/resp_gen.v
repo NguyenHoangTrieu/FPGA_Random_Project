@@ -16,11 +16,12 @@ module resp_gen #(
 );
   localparam R_IDLE = 2'd0, R_ISSUE = 2'd1, R_WAIT1 = 2'd2, R_WAITB = 2'd3;
 
-  reg [1:0]  st;
+  (* syn_encoding = "safe" *) reg [1:0] st;
   reg        sel;
   reg [4:0]  idx;
   reg [15:0] bcd_q, bin_q;
 
+  wire [3:0] bi   = 4'd13 - idx[3:0];              // = 29 - idx: idx 14..29 -> bit 15..0
   wire [4:0] last = sel ? 5'd5 : (VERBOSE ? 5'd31 : 5'd6);
 
   reg [7:0] ch;
@@ -38,7 +39,7 @@ module resp_gen #(
       5'd10: ch = {4'h3, bcd_q[3:0]};
       5'd11: ch = " "; 5'd12: ch = "="; 5'd13: ch = " ";
       5'd30: ch = 8'h0D; 5'd31: ch = 8'h0A;
-      default: ch = bin_q[5'd29 - idx] ? "1" : "0";   // idx 14..29 -> bit 15..0
+      default: ch = bin_q[bi] ? "1" : "0";
     endcase
   end
 

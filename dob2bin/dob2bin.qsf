@@ -5,6 +5,7 @@ set_global_assignment -name VERILOG_FILE rtl/reset_sync.v
 set_global_assignment -name VERILOG_FILE rtl/baud_gen.v
 set_global_assignment -name VERILOG_FILE rtl/uart_rx.v
 set_global_assignment -name VERILOG_FILE rtl/uart_tx.v
+set_global_assignment -name VERILOG_FILE rtl/rx_fifo.v
 set_global_assignment -name VERILOG_FILE rtl/date_parser.v
 set_global_assignment -name VERILOG_FILE rtl/date_validator.v
 set_global_assignment -name VERILOG_FILE rtl/bcd2bin.v

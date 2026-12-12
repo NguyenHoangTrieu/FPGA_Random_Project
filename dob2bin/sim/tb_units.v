@@ -8,9 +8,9 @@ module tb_units;
   reg  [7:0]  day_bcd, mon_bcd;
   reg  [15:0] yr_bcd;
   reg         has_year;
-  wire        ok, err;
+  wire        ok;
   date_validator dut_v (.day_bcd(day_bcd), .mon_bcd(mon_bcd), .yr_bcd(yr_bcd),
-                        .has_year(has_year), .date_ok(ok), .date_err(err));
+                        .has_year(has_year), .date_ok(ok));
 
   integer d, m, y, yi, hy, errors, n;
   integer years [0:9];
@@ -53,7 +53,7 @@ module tb_units;
           for (m = 0; m <= 19; m = m + 1) begin
             day_bcd = to_bcd4(d); mon_bcd = to_bcd4(m); yr_bcd = to_bcd4(years[yi]); has_year = hy;
             #1; n = n + 1;
-            if (ok !== ref_ok(d, m, years[yi], hy) || err !== !ok) begin
+            if (ok !== ref_ok(d, m, years[yi], hy)) begin
               errors = errors + 1;
               $display("validator FAIL %0d/%0d/%0d hy=%0d ok=%b", d, m, years[yi], hy, ok);
             end

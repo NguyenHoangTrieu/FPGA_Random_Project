@@ -9,18 +9,21 @@ module led_status #(
   input  wire       clr,
   output wire [1:0] led_n
 );
-  reg [23:0] cnt;
-  reg        err_on;
+  localparam CW = $clog2(OK_CYC + 1);
+  localparam [CW-1:0] LOADV = OK_CYC;
+
+  reg [CW-1:0] cnt;
+  reg          err_on;
 
   always @(posedge clk or negedge rst_n)
     if (!rst_n) begin
-      cnt <= 24'd0; err_on <= 1'b0;
+      cnt <= {CW{1'b0}}; err_on <= 1'b0;
     end else begin
-      if (led_ok)              cnt <= OK_CYC[23:0];
-      else if (cnt != 24'd0)   cnt <= cnt - 24'd1;
+      if (led_ok)                   cnt <= LOADV;
+      else if (cnt != {CW{1'b0}})   cnt <= cnt - 1'b1;
       if (led_err)             err_on <= 1'b1;
       else if (led_ok || clr)  err_on <= 1'b0;
     end
 
-  assign led_n = {~err_on, ~(cnt != 24'd0)};   // active-low
+  assign led_n = {~err_on, ~(cnt != {CW{1'b0}})};   // active-low
 endmodule
