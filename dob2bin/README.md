@@ -30,9 +30,53 @@ Ví dụ: `20/10/2004` cho DDMM = 2010 = `0000 0111 1101 1010` (0x07DA).
 
 ![Control FSM](docs/dob2bin_arch_p3_fsm.png)
 
-### 1.4 Đấu dây và pin map
+### 1.4 Pin map
 
-![Pin map wiring](docs/p2_pinmap_wiring.png)
+Tất cả chân dùng chuẩn **3.3-V LVTTL**. Bảng dưới khớp với `dob2bin.qsf` và đã đối chiếu với bảng chân sau fit `dob2bin.pin`.
+
+**Header P2** (2×14, bước 2.54 mm). Đọc từ P2.7 tới P2.22 sẽ ra BIN[15] … BIN[0], MSB đứng trước:
+
+| Header | Chân FPGA | Tín hiệu | Hướng | Ghi chú |
+|---|---|---|---|---|
+| P2.1 | | GND | | Nối GND của adapter |
+| P2.2 | | 3V3 | | Không dùng |
+| P2.3 | PIN_86 | uart_rx | in | Nối TXD của adapter USB-TTL. Có weak pull-up |
+| P2.4 | PIN_85 | uart_tx | out | Nối RXD của adapter |
+| P2.5 / P2.6 | PIN_84 / PIN_83 | (trống) | | Dự phòng |
+| P2.7 | PIN_80 | gpio_bin[15] | out | Bit 15 (MSB) |
+| P2.8 | PIN_77 | gpio_bin[14] | out | Bit 14 |
+| P2.9 | PIN_76 | gpio_bin[13] | out | Bit 13 |
+| P2.10 | PIN_75 | gpio_bin[12] | out | Bit 12 |
+| P2.11 | PIN_74 | gpio_bin[11] | out | Bit 11 |
+| P2.12 | PIN_73 | gpio_bin[10] | out | Bit 10 |
+| P2.13 | PIN_72 | gpio_bin[9] | out | Bit 9 |
+| P2.14 | PIN_71 | gpio_bin[8] | out | Bit 8 |
+| P2.15 | PIN_70 | gpio_bin[7] | out | Bit 7 |
+| P2.16 | PIN_69 | gpio_bin[6] | out | Bit 6 |
+| P2.17 | PIN_68 | gpio_bin[5] | out | Bit 5 |
+| P2.18 | PIN_67 | gpio_bin[4] | out | Bit 4 |
+| P2.19 | PIN_66 | gpio_bin[3] | out | Bit 3 |
+| P2.20 | PIN_65 | gpio_bin[2] | out | Bit 2 |
+| P2.21 | PIN_64 | gpio_bin[1] | out | Bit 1 |
+| P2.22 | PIN_60 | gpio_bin[0] | out | Bit 0 (LSB) |
+| P2.23 / P2.24 | PIN_59 / PIN_58 | (trống) | | Dự phòng |
+| P2.25 / P2.27 | | GND | | |
+| P2.26 | | 3V3 | | |
+| P2.28 | | **5V** | | ⚠ Không chạm vào |
+
+**Chân trên board:**
+
+| Tín hiệu | Chân FPGA | Hướng | Ghi chú |
+|---|---|---|---|
+| clk_50m | PIN_23 | in | Thạch anh X1 50 MHz |
+| rst_btn_n | PIN_88 | in | Nút RESET, active-low |
+| s1_n | PIN_24 | in | Nút S1, active-low, xoá GPIO về 0 và tắt LED2 |
+| led_n[0] | PIN_98 | out | LED1, active-low: sáng ~200 ms mỗi lần Done |
+| led_n[1] | PIN_87 | out | LED2, active-low: sáng sau Err |
+
+**Đấu dây UART:** dùng 3 dây GND→P2.1, TXD→P2.3, RXD←P2.4. Adapter phải là loại **3.3 V** và không nối VCC của adapter. Nếu đang cắm module VGA/SD vào P2 thì phải rút ra.
+
+Ảnh đấu dây gốc nằm ở [docs/p2_pinmap_wiring.png](docs/p2_pinmap_wiring.png). Bản đầy đủ (kèm bảng mức GPIO theo ngày sinh) nằm ở [docs/dob2bin_pinmap.xlsx](docs/dob2bin_pinmap.xlsx).
 
 ### 1.5 Ảnh chụp từ Quartus sau khi build (docs/impl/)
 
@@ -71,7 +115,7 @@ dob2bin/
 ├── sim/                      testbench + Makefile mô phỏng (RTL và gate-level)
 ├── netlist/                  gate-level netlist sau fit, chép ra để review
 ├── docs/                     sơ đồ drawio/PNG, pin map xlsx, schematic board
-│   ├── impl/                 ảnh chụp Quartus: RTL, Technology Map, FSM, Chip Planner
+│   ├── impl/                 ảnh chụp thật: Quartus (RTL, Technology Map, FSM, Chip Planner) và waveform GTKWave
 │   ├── ref/                  schematic của board Core Board 1A (PDF)
 │   └── src/                  script Python sinh sơ đồ và file pin map
 │
@@ -143,6 +187,10 @@ Tham số của top: `CLK_HZ = 50_000_000`, `BAUD = 115_200`, `VERBOSE = 0`, `DB
 | `tb_dob2bin_top` | **19/19 case PASS** |
 
 Các case hệ thống: `20/10/2004`, `01/01`, `31/12/1999`, `29/02/2024`, `29/02/2000` → Done. `29/02/2023`, `29/02/1900`, `31/04/2005`, `00/10`, `15/13`, `32/01`, `2a/10`, `20/10/20`, `20` → Err (GPIO giữ nguyên). `20-10-2004\r\n` → chỉ một Done. `05.09` → 0x01FD. Baud lệch +2 % và −2 % vẫn đúng. Có kiểm tra LED1 khi Done, LED2 khi Err rồi tắt ở Done kế tiếp, và S1 clear GPIO về 0.
+
+Waveform trong GTKWave của case đầu `20/10/2004\r` (chụp từ `sim/tb_dob2bin_top.vcd`). Marker đỏ đặt tại 1553 µs, ngay sau khi testbench nhận xong `Done!\r\n` trên `tx`. Tại đây `gpio_bin` = **2010** (decimal) = **0000011111011010** (binary). Có thể thấy chuỗi xử lý: `rx_data` nhận từng ký tự, parser `st[3:0]` đi từ 0 tới A, FSM U5 `st[2:0]` chuyển sang WAIT_TX (101) rồi về IDLE (000) khi `resp_done`, LED1 (`led_n[0]`) sáng. Case thứ hai `01/01` cho 101.
+
+![Waveform Done](docs/impl/waveform_done.png)
 
 ### 3.2 Build Quartus
 
@@ -236,10 +284,10 @@ make -C sim gate
 
 Không có `iverilog` trong PATH thì truyền `IVERILOG=... VVP=...` cho make.
 
-Test trên board: nối GND→P2.1, TXD→P2.3, RXD←P2.4 (adapter **3.3 V**, không nối VCC), rồi:
+Test trên board: nối GND→P2.1, TXD→P2.3, RXD←P2.4 (adapter **3.3 V**, không nối VCC), rồi mở terminal. Trên máy này adapter CH340 hiện ra ở `/dev/ttyUSB1`, máy khác có thể là `/dev/ttyUSB0`. Có thể dùng CuteCom thay picocom (115200 8N1, line end CR).
 
 ```bash
-picocom -b 115200 --echo --omap crlf /dev/ttyUSB0
+picocom -b 115200 --echo --omap crlf /dev/ttyUSB1
 ```
 
 Gõ `20/10/2004` rồi Enter. Kết quả đúng là `Done!` và P2.7→P2.22 = `0000011111011010`.
